@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Center Marketplace & Admin Panel (Hasura)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070913;
+            --card-bg: rgba(16, 22, 38, 0.7);
+            --border-color: rgba(255, 255, 255, 0.05);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            --secondary-gradient: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            --danger-gradient: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 5% 5%, rgba(99, 102, 241, 0.12) 0%, transparent 35%),
+                radial-gradient(circle at 95% 95%, rgba(168, 85, 247, 0.08) 0%, transparent 35%);
+        }
+
+        header {
+            padding: 1.25rem 4rem;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(7, 9, 19, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            background: var(--primary-gradient);
+            border-radius: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.01em;
+        }
+
+        .logo-text p {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* NAVIGATION TABS */
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.35rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            gap: 0.25rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .btn-setup {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.4rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.75rem;
+        }
+        .btn-setup:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 0.4rem 1rem;
+            border-radius: 1.5rem;
+            border: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .user-dot {
+            width: 0.4rem;
+            height: 0.4rem;
+            background: var(--success-color);
+            border-radius: 50%;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            text-align: center;
+            padding: 2.5rem 1rem 1rem 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 40%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        main {
+            flex: 1;
+            padding: 1rem 4rem 4rem 4rem;
+            max-width: 1450px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+            grid-template-columns: 1fr 380px;
+            gap: 2.5rem;
+        }
+
+        .view-section.active {
+            display: grid;
+        }
+
+        /* CARD AND GRID STYLES */
+        .marketplace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 2rem;
+            align-content: start;
+        }
+
+        .court-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .court-card:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .court-badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+
+        .court-info h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .court-info p {
+            font-size: 0.825rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .specs-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .spec-tag {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1rem;
+        }
+
+        .price {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #818cf8;
+        }
+
+        .price span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .slots-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .slot-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 0.6rem;
+            padding: 0.6rem;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .slot-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: #6366f1;
+        }
+
+        .slot-btn.booked {
+            background: rgba(244, 63, 94, 0.05);
+            border-color: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* SIDEBAR: PEMESANAN AKTIF */
+        .sidebar {
+            position: sticky;
+            top: 5.5rem;
+            height: calc(100vh - 10rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .booking-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .booking-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-right: 0.25rem;
+        }
+
+        .booking-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-info h5 {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .booking-info p {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.15rem;
+        }
+
+        .btn-cancel {
+            background: var(--danger-gradient);
+            border: none;
+            border-radius: 0.4rem;
+            color: white;
+            font-weight: 700;
+            font-size: 0.7rem;
+            padding: 0.35rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .empty-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 3rem 1rem;
+            font-size: 0.8rem;
+            border: 1px dashed var(--border-color);
+            border-radius: 0.75rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        /* FORM AND ADMIN VIEWS */
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            height: fit-content;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 0.6rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-submit {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 0.6rem;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+        }
+
+        .admin-list-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .admin-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        .admin-table tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-table-edit {
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.4rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .btn-table-edit:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-table-del {
+            background: rgba(244, 63, 94, 0.1);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.4rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .btn-table-del:hover {
+            background: rgba(244, 63, 94, 0.2);
+        }
+
+        .alert-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            font-size: 0.825rem;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .alert-toast.show {
+            transform: translateY(0);
+        }
+
+        .alert-toast.error {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">S</div>
+            <div class="logo-text">
+                <h1>Sport Center Platform</h1>
+                <p>UAS IAE - Arsitektur Terintegrasi (Hasura)</p>
+            </div>
+        </div>
+        
+        <!-- INTERFACE NAVIGATION TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchView('user-view')">🛒 Marketplace Pengguna</button>
+            <button class="tab-btn" onclick="switchView('admin-view')">⚙️ Admin Panel (CRUD Hasura)</button>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-setup" onclick="quickSetupData()">⚡ Reset & Setup Data Lapangan</button>
+            <div class="user-profile">
+                <span class="user-dot"></span>
+                <span>User ID: 1 (Budi)</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h2 id="hero-title">Sewa Lapangan Olahraga Premium</h2>
+        <p id="hero-subtitle">Lihat ketersediaan jadwal langsung dari Hasura GraphQL Engine (PostgreSQL) dan pesan lapangan secara instan melalui Booking Service (MySQL).</p>
+    </div>
+
+    <main>
+        <!-- ==================== USER VIEW ==================== -->
+        <div id="user-view" class="view-section active">
+            <!-- MARKETPLACE GRID -->
+            <div class="marketplace-grid" id="marketplace-container">
+                <div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 3rem 0;">
+                    Memuat data lapangan & jadwal ketersediaan...
+                </div>
+            </div>
+
+            <!-- SIDEBAR: PEMESANAN AKTIF -->
+            <div class="sidebar">
+                <div class="booking-card">
+                    <div class="card-header" style="margin-bottom: 0.5rem;">
+                        <span class="card-title" style="font-size: 1.05rem;">Pemesanan Saya</span>
+                    </div>
+                    <p style="font-size: 0.725rem; color: var(--text-secondary); line-height: 1.4;">Daftar transaksi sewa aktif Anda di Booking Service.</p>
+                    
+                    <div class="booking-list" id="booking-container">
+                        <div class="empty-placeholder">
+                            <span>Pemesanan kosong.</span>
+                            <span style="font-size: 0.7rem; color: #6b7280;">Pilih salah satu slot waktu lapangan untuk mulai sewa.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ADMIN VIEW (CRUD via Hasura) ==================== -->
+        <div id="admin-view" class="view-section">
+            <div class="admin-layout">
+                <!-- FORM CARD: ADD / EDIT -->
+                <div class="form-card" id="form-container">
+                    <span class="card-title" id="form-title" style="font-size: 1.05rem;">Tambah Lapangan Baru</span>
+                    
+                    <form id="court-form" onsubmit="handleCourtSubmit(event)">
+                        <input type="hidden" id="edit-facility-id" value="">
+                        
+                        <div class="form-group">
+                            <label for="court-name">Nama Lapangan</label>
+                            <input type="text" id="court-name" placeholder="Contoh: Lapangan Futsal Utama" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="court-sport">Kategori Olahraga</label>
+                            <select id="court-sport" required>
+                                <option value="1">⚽ Futsal (Kategori ID: 1)</option>
+                                <option value="2">🏸 Badminton (Kategori ID: 2)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="court-price">Harga per Jam (Rp)</label>
+                            <input type="number" id="court-price" placeholder="Contoh: 150000" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="court-desc">Deskripsi Spesifikasi</label>
+                            <textarea id="court-desc" placeholder="Contoh: Rumput Interlock, Indoor, Lampu LED" rows="3"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit" id="btn-court-submit">Simpan Lapangan</button>
+                        <button type="button" class="btn-setup" onclick="resetCourtForm()" id="btn-court-cancel" style="display:none; margin-top: 0.5rem;">Batal Edit</button>
+                    </form>
+                    
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 0.5rem 0;">
+                    
+                    <!-- ADD SCHEDULE SLOT -->
+                    <span class="card-title" style="font-size: 1.05rem;">Tambah Slot Jadwal</span>
+                    <form id="schedule-form" onsubmit="handleScheduleSubmit(event)">
+                        <div class="form-group">
+                            <label for="slot-facility">Pilih Lapangan</label>
+                            <select id="slot-facility" required>
+                                <option value="">-- Pilih Lapangan --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="slot-start">Waktu Mulai (WIB)</label>
+                            <input type="text" id="slot-start" placeholder="YYYY-MM-DD HH:MM:SS" value="2026-06-22 10:00:00" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="slot-end">Waktu Selesai (WIB)</label>
+                            <input type="text" id="slot-end" placeholder="YYYY-MM-DD HH:MM:SS" value="2026-06-22 11:00:00" required>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit" style="background: var(--secondary-gradient);">Tambah Slot Jadwal</button>
+                    </form>
+                </div>
+
+                <!-- TABLE CARD: READ, UPDATE, DELETE -->
+                <div class="admin-list-card">
+                    <div class="card-header" style="margin-bottom: 0;">
+                        <span class="card-title" style="font-size: 1.05rem;">Daftar Lapangan Terdaftar (Hasura GraphQL Engine)</span>
+                    </div>
+                    
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">ID</th>
+                                <th>Nama Lapangan</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Spesifikasi / Deskripsi</th>
+                                <th style="width: 150px; text-align: center;">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 3rem 0;">
+                                    Memuat data tabel...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="alert-toast" id="toast">
+        <span id="toast-text">Berhasil memperbarui data!</span>
+    </div>
+
+    <script>
+        const PORT_HASURA = 8080;
+        const PORT_BOOKING = 8003;
+        const DEFAULT_USER_ID = 1;
+
+        let globalFacilities = []; // Simpan list lapangan untuk sinkronisasi dropdown dan edit
+
+        // Kategori Statis Icon untuk Mempercantik Tampilan
+        const courtIcons = {
+            1: { icon: '⚽', type: 'Futsal' },
+            2: { icon: '🏸', type: 'Badminton' }
+        };
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            
+            if (viewId === 'user-view') {
+                document.querySelector('[onclick="switchView(\'user-view\')"]').classList.add('active');
+                document.getElementById('hero-title').innerText = "Sewa Lapangan Olahraga Premium";
+                document.getElementById('hero-subtitle').innerText = "Lihat ketersediaan jadwal langsung dari Hasura GraphQL Engine (PostgreSQL) dan pesan lapangan secara instan melalui Booking Service (MySQL).";
+            } else {
+                document.querySelector('[onclick="switchView(\'admin-view\')"]').classList.add('active');
+                document.getElementById('hero-title').innerText = "Panel Kontrol Admin (Hasura)";
+                document.getElementById('hero-subtitle').innerText = "Kelola (Tambah, Edit, Hapus) lapangan pada database PostgreSQL secara langsung melalui query GraphQL Hasura.";
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            toastText.innerText = message;
+            
+            if (isError) toast.classList.add('error');
+            else toast.classList.remove('error');
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Jalankan load semua data
+        async function loadAllData() {
+            await Promise.all([
+                loadMarketplaceAndAdminTable(),
+                loadMyBookings()
+            ]);
+        }
+
+        // Jalankan GraphQL POST request ke Hasura
+        async function fetchGraphQL(query, variables = {}) {
+            const res = await fetch(`http://localhost:${PORT_HASURA}/v1/graphql`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Hasura-Admin-Secret': 'rahasia123'
+                },
+                body: JSON.stringify({ query, variables })
+            });
+            return res.json();
+        }
+
+        // Ambil data lapangan & jadwalnya dari Hasura GraphQL Engine
+        async function loadMarketplaceAndAdminTable() {
+            const marketplaceContainer = document.getElementById('marketplace-container');
+            const adminTableBody = document.getElementById('admin-table-body');
+            const dropdownSelect = document.getElementById('slot-facility');
+
+            const query = `
+                query GetFacilities {
+                    facilities(order_by: {id: asc}) {
+                        id
+                        name
+                        description
+                        price_per_hour
+                        facility_type_id
+                        facilityType {
+                            name
+                        }
+                        schedules(order_by: {start_time: asc}) {
+                            id
+                            start_time
+                            end_time
+                            status
+                        }
+                    }
+                }
+            `;
+
+            try {
+                const response = await fetchGraphQL(query);
+                
+                if (response.errors || !response.data || !response.data.facilities) {
+                    marketplaceContainer.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 4rem 1rem;">Gagal memuat data. Hubungkan ke Hasura lalu klik "Reset & Setup Data Lapangan" untuk melacak tabel database.</div>`;
+                    adminTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem 0;">Gagal memuat data dari Hasura.</td></tr>`;
+                    return;
+                }
+
+                globalFacilities = response.data.facilities;
+
+                // Update Dropdown Lapangan di form Slot Jadwal
+                dropdownSelect.innerHTML = '<option value="">-- Pilih Lapangan --</option>';
+                globalFacilities.forEach(f => {
+                    dropdownSelect.innerHTML += `<option value="${f.id}">${f.name} (ID: ${f.id})</option>`;
+                });
+
+                if (globalFacilities.length === 0) {
+                    marketplaceContainer.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 4rem 1rem;">
+                            <p style="margin-bottom: 1rem;">Belum ada lapangan yang terdaftar di database.</p>
+                            <button class="btn-setup" onclick="quickSetupData()" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">⚡ Jalankan Quick Setup Data</button>
+                        </div>`;
+                    
+                    adminTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem 0;">
+                                Database kosong. Klik tombol 'Reset & Setup Data Lapangan' untuk membuat lapangan sampel.
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                // Render USER VIEW MARKETPLACE
+                marketplaceContainer.innerHTML = '';
+                // Render ADMIN TABLE BODY
+                adminTableBody.innerHTML = '';
+
+                globalFacilities.forEach(facility => {
+                    const id = facility.id;
+                    const catId = facility.facility_type_id;
+                    
+                    // Detail Olahraga
+                    const iconDetail = courtIcons[catId] || { icon: '🏆', type: facility.facilityType ? facility.facilityType.name : 'Olahraga' };
+                    const descText = facility.description || '-';
+                    const price = parseFloat(facility.price_per_hour) || 0;
+
+                    // 1. Render Kartu di User View (Marketplace)
+                    let slotsHTML = '<div style="font-size: 0.75rem; color: var(--text-secondary); grid-column: 1 / -1; text-align: center; padding: 0.5rem 0;">Belum ada jadwal hari ini.</div>';
+                    
+                    if (facility.schedules && facility.schedules.length > 0) {
+                        slotsHTML = facility.schedules.map(sched => {
+                            const isBooked = sched.status === 'booked';
+                            // Format jam: "2026-06-22T10:00:00+00:00" -> "10:00 - 11:00"
+                            let timeText = sched.start_time;
+                            try {
+                                timeText = `${sched.start_time.substring(11, 16)} - ${sched.end_time.substring(11, 16)}`;
+                            } catch(e) {}
+
+                            if (isBooked) {
+                                return `<div class="slot-btn booked" title="Sudah dipesan">${timeText}</div>`;
+                            } else {
+                                return `<div class="slot-btn" onclick="bookCourt(${id}, ${sched.id}, '2026-06-22')">Pesan ${timeText}</div>`;
+                            }
+                        }).join('');
+                    }
+
+                    // Pecah spesifikasi deskripsi menjadi tag kecil
+                    const specTags = descText.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+                    const card = document.createElement('div');
+                    card.className = 'court-card';
+                    card.innerHTML = `
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
+                                <span class="court-badge">${iconDetail.type}</span>
+                                <span style="font-size: 1.75rem;">${iconDetail.icon}</span>
+                            </div>
+                            <div class="court-info">
+                                <h3>${facility.name}</h3>
+                                <p>Lapangan siap digunakan.</p>
+                            </div>
+                        </div>
+
+                        <div class="specs-container">
+                            ${specTags.map(tag => `<span class="spec-tag">🟢 ${tag}</span>`).join('')}
+                        </div>
+
+                        <div>
+                            <div class="slots-title">Pilih Waktu Sewa:</div>
+                            <div class="slots-grid">
+                                ${slotsHTML}
+                            </div>
+                        </div>
+
+                        <div class="price-row">
+                            <div class="price">Rp ${price.toLocaleString('id-ID')} <span>/ Jam</span></div>
+                        </div>
+                    `;
+                    marketplaceContainer.appendChild(card);
+
+                    // 2. Render Baris di Admin View (Tabel CRUD)
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${id}</td>
+                        <td style="font-weight: 600; color: white;">${facility.name}</td>
+                        <td><span class="court-badge">${iconDetail.type}</span></td>
+                        <td style="font-weight: 700;">Rp ${price.toLocaleString('id-ID')}</td>
+                        <td style="color: var(--text-secondary); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${descText}</td>
+                        <td style="text-align: center;">
+                            <div class="action-cell">
+                                <button class="btn-table-edit" onclick="editFacility(${id})">Edit</button>
+                                <button class="btn-table-del" onclick="deleteFacility(${id})">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    adminTableBody.appendChild(row);
+                });
+
+            } catch (err) {
+                marketplaceContainer.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: #f87171; padding: 4rem 1rem;">Gagal menghubungi Hasura GraphQL Engine di port ${PORT_HASURA}.</div>`;
+                adminTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #f87171; padding: 2rem 0;">Koneksi Gagal.</td></tr>`;
+            }
+        }
+
+        // Ambil pemesanan aktif milik user di Booking Service (MySQL)
+        async function loadMyBookings() {
+            const container = document.getElementById('booking-container');
+            try {
+                const response = await fetch(`http://localhost:${PORT_BOOKING}/api/bookings/user/${DEFAULT_USER_ID}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+
+                if (response.ok && data.data && data.data.length > 0) {
+                    const activeBookings = data.data.filter(b => b.status !== 'CANCELLED');
+                    
+                    if (activeBookings.length > 0) {
+                        container.innerHTML = '';
+                        activeBookings.forEach(booking => {
+                            // Cari nama lapangan secara lokal berdasarkan ID
+                            const localFac = globalFacilities.find(f => f.id === booking.facility_id);
+                            const courtName = localFac ? localFac.name : `Lapangan (ID: ${booking.facility_id})`;
+                            const courtIcon = booking.facility_id === 1 ? '⚽' : '🏸';
+                            
+                            const item = document.createElement('div');
+                            item.className = 'booking-item';
+                            item.innerHTML = `
+                                <div class="booking-info">
+                                    <h5>${courtIcon} ${courtName}</h5>
+                                    <p>Booking ID: #${booking.id} | Slot: ${booking.schedule_id}</p>
+                                    <p style="font-size: 0.65rem; color: #818cf8; margin-top: 0.1rem;">Tanggal: ${booking.booking_date}</p>
+                                </div>
+                                <button class="btn-cancel" onclick="cancelBooking(${booking.id})">Batal</button>
+                            `;
+                            container.appendChild(item);
+                        });
+                    } else {
+                        showEmptyBookings();
+                    }
+                } else {
+                    showEmptyBookings();
+                }
+            } catch (err) {
+                container.innerHTML = `<div style="text-align: center; color: #f87171; padding: 2rem 0; font-size: 0.8rem;">Gagal memuat pemesanan. Pastikan booking-service aktif di port 8003.</div>`;
+            }
+        }
+
+        function showEmptyBookings() {
+            document.getElementById('booking-container').innerHTML = `
+                <div class="empty-placeholder">
+                    <span>Pemesanan kosong.</span>
+                    <span style="font-size: 0.7rem; color: #6b7280;">Pilih salah satu slot waktu lapangan untuk mulai sewa.</span>
+                </div>`;
+        }
+
+        // ==================== ADMIN CRUD LOGIC (via Hasura Mutations) ====================
+
+        // Trigger Submit Form Lapangan (Tambah / Update)
+        async function handleCourtSubmit(e) {
+            e.preventDefault();
+            
+            const facilityId = document.getElementById('edit-facility-id').value;
+            const name = document.getElementById('court-name').value;
+            const facility_type_id = parseInt(document.getElementById('court-sport').value);
+            const price_per_hour = parseFloat(document.getElementById('court-price').value);
+            const description = document.getElementById('court-desc').value;
+
+            const isEdit = facilityId !== "";
+            const query = isEdit ? `
+                mutation UpdateFacility($id: Int!, $name: String!, $facility_type_id: Int!, $price_per_hour: numeric!, $description: String) {
+                    update_facilities_by_pk(
+                        pk_columns: {id: $id},
+                        _set: {
+                            name: $name,
+                            facility_type_id: $facility_type_id,
+                            price_per_hour: $price_per_hour,
+                            description: $description
+                        }
+                    ) {
+                        id
+                    }
+                }
+            ` : `
+                mutation CreateFacility($name: String!, $facility_type_id: Int!, $price_per_hour: numeric!, $description: String) {
+                    insert_facilities_one(object: {
+                        name: $name,
+                        facility_type_id: $facility_type_id,
+                        price_per_hour: $price_per_hour,
+                        description: $description
+                    }) {
+                        id
+                    }
+                }
+            `;
+
+            const variables = isEdit 
+                ? { id: parseInt(facilityId), name, facility_type_id, price_per_hour, description }
+                : { name, facility_type_id, price_per_hour, description };
+
+            try {
+                const response = await fetchGraphQL(query, variables);
+
+                if (!response.errors) {
+                    showToast(isEdit ? "Lapangan berhasil diperbarui!" : "Lapangan baru ditambahkan!");
+                    resetCourtForm();
+                    loadAllData();
+                } else {
+                    showToast(response.errors[0].message || "Gagal menyimpan data", true);
+                }
+            } catch(err) {
+                showToast("Koneksi gagal ke Hasura GraphQL Engine", true);
+            }
+        }
+
+        // Trigger Edit Lapangan (Load data ke form)
+        function editFacility(id) {
+            const fac = globalFacilities.find(f => f.id === id);
+            if (!fac) return;
+
+            document.getElementById('edit-facility-id').value = fac.id;
+            document.getElementById('court-name').value = fac.name;
+            document.getElementById('court-sport').value = fac.facility_type_id;
+            document.getElementById('court-price').value = fac.price_per_hour;
+            document.getElementById('court-desc').value = fac.description;
+
+            document.getElementById('form-title').innerText = `Edit Lapangan (ID: ${fac.id})`;
+            document.getElementById('btn-court-submit').innerText = "Simpan Perubahan";
+            document.getElementById('btn-court-cancel').style.display = "block";
+            
+            // Scroll ke form container
+            document.getElementById('form-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reset form lapangan
+        function resetCourtForm() {
+            document.getElementById('edit-facility-id').value = "";
+            document.getElementById('court-name').value = "";
+            document.getElementById('court-price').value = "";
+            document.getElementById('court-desc').value = "";
+
+            document.getElementById('form-title').innerText = "Tambah Lapangan Baru";
+            document.getElementById('btn-court-submit').innerText = "Simpan Lapangan";
+            document.getElementById('btn-court-cancel').style.display = "none";
+        }
+
+        // Hapus Lapangan (Delete CRUD via Hasura Mutation)
+        async function deleteFacility(id) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus Lapangan dengan ID ${id}? Semua jadwal terkait akan ikut terhapus.`)) return;
+
+            const query = `
+                mutation DeleteFacility($id: Int!) {
+                    delete_facilities_by_pk(id: $id) {
+                        id
+                    }
+                }
+            `;
+
+            try {
+                const response = await fetchGraphQL(query, { id });
+
+                if (!response.errors) {
+                    showToast("Lapangan berhasil dihapus!");
+                    loadAllData();
+                } else {
+                    showToast("Gagal menghapus lapangan", true);
+                }
+            } catch(err) {
+                showToast("Koneksi gagal ke Hasura GraphQL Engine", true);
+            }
+        }
+
+        // Tambah Slot Jadwal Baru
+        async function handleScheduleSubmit(e) {
+            e.preventDefault();
+
+            const facilityId = document.getElementById('slot-facility').value;
+            const start_time = document.getElementById('slot-start').value;
+            const end_time = document.getElementById('slot-end').value;
+
+            if (!facilityId) {
+                showToast("Silakan pilih lapangan terlebih dahulu!", true);
+                return;
+            }
+
+            const query = `
+                mutation CreateSchedule($facility_id: Int!, $start_time: timestamp!, $end_time: timestamp!) {
+                    insert_schedules_one(object: {
+                        facility_id: $facility_id,
+                        start_time: $start_time,
+                        end_time: $end_time
+                    }) {
+                        id
+                    }
+                }
+            `;
+
+            try {
+                const response = await fetchGraphQL(query, {
+                    facility_id: parseInt(facilityId),
+                    start_time,
+                    end_time
+                });
+
+                if (!response.errors) {
+                    showToast("Slot jadwal baru berhasil dibuat!");
+                    loadAllData();
+                } else {
+                    showToast(response.errors[0].message || "Gagal membuat jadwal", true);
+                }
+            } catch(err) {
+                showToast("Koneksi gagal ke Hasura GraphQL Engine", true);
+            }
+        }
+
+        // ==================== USER BOOKING LOGIC ====================
+
+        // Lakukan Booking lapangan
+        async function bookCourt(facilityId, scheduleId, date) {
+            try {
+                const response = await fetch(`http://localhost:${PORT_BOOKING}/api/bookings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: DEFAULT_USER_ID,
+                        facility_id: facilityId,
+                        schedule_id: scheduleId,
+                        booking_date: date
+                    })
+                });
+
+                if (response.ok) {
+                    showToast("Pemesanan Sukses! Mengirim pesan ke RabbitMQ.");
+                    
+                    // Beri jeda 1 detik agar RabbitMQ selesai memproses, lalu update UI
+                    setTimeout(() => {
+                        loadAllData();
+                    }, 1000);
+                } else {
+                    const data = await response.json();
+                    showToast(data.message || "Gagal menyewa slot", true);
+                }
+            } catch (err) {
+                showToast("Koneksi gagal ke Booking Service", true);
+            }
+        }
+
+        // Batalkan sewa / booking
+        async function cancelBooking(bookingId) {
+            try {
+                const response = await fetch(`http://localhost:${PORT_BOOKING}/api/bookings/${bookingId}/cancel`, {
+                    method: 'PUT',
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (response.ok) {
+                    showToast("Pemesanan berhasil dibatalkan!");
+                    
+                    // Beri jeda 1 detik, lalu update UI
+                    setTimeout(() => {
+                        loadAllData();
+                    }, 1000);
+                } else {
+                    showToast("Gagal membatalkan sewa", true);
+                }
+            } catch (err) {
+                showToast("Koneksi gagal ke Booking Service", true);
+            }
+        }
+
+        // ==================== HASURA METADATA PROGRAMMATIC SETUP ====================
+
+        async function trackHasuraMetadata() {
+            try {
+                const res = await fetch(`http://localhost:${PORT_HASURA}/v1/metadata`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Hasura-Admin-Secret': 'rahasia123'
+                    },
+                    body: JSON.stringify({
+                        "type": "bulk",
+                        "args": [
+                            {
+                                "type": "pg_track_table",
+                                "args": {
+                                    "source": "default",
+                                    "table": { "schema": "public", "name": "facility_types" }
+                                }
+                            },
+                            {
+                                "type": "pg_track_table",
+                                "args": {
+                                    "source": "default",
+                                    "table": { "schema": "public", "name": "facilities" }
+                                }
+                            },
+                            {
+                                "type": "pg_track_table",
+                                "args": {
+                                    "source": "default",
+                                    "table": { "schema": "public", "name": "schedules" }
+                                }
+                            },
+                            {
+                                "type": "pg_create_object_relationship",
+                                "args": {
+                                    "source": "default",
+                                    "table": { "schema": "public", "name": "facilities" },
+                                    "name": "facilityType",
+                                    "using": {
+                                        "foreign_key_constraint_on": "facility_type_id"
+                                    }
+                                }
+                            },
+                            {
+                                "type": "pg_create_array_relationship",
+                                "args": {
+                                    "source": "default",
+                                    "table": { "schema": "public", "name": "facilities" },
+                                    "name": "schedules",
+                                    "using": {
+                                        "foreign_key_constraint_on": {
+                                            "table": { "schema": "public", "name": "schedules" },
+                                            "column": "facility_id"
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    })
+                });
+                const data = await res.json();
+                console.log("Hasura Metadata Setup complete:", data);
+            } catch(e) {
+                console.error("Hasura Metadata tracking failed:", e);
+            }
+        }
+
+        // Reset & inisialisasi data lapangan & jadwal di PostgreSQL
+        async function quickSetupData() {
+            showToast("Melacak tabel & menginisialisasi ulang database...");
+            try {
+                // Hubungkan Hasura dengan tabel-tabel PostgreSQL
+                await trackHasuraMetadata();
+
+                // Lakukan Seeding/Penyisipan Data Lapangan awal via GraphQL Mutations
+                const setupTypesQuery = `
+                    mutation SetupTypes {
+                        insert_facility_types(objects: [
+                            { id: 1, name: "Futsal" },
+                            { id: 2, name: "Badminton" }
+                        ], on_conflict: { constraint: facility_types_pkey, update_columns: [name] }) {
+                            affected_rows
+                        }
+                    }
+                `;
+                await fetchGraphQL(setupTypesQuery);
+
+                const setupFacilitiesQuery = `
+                    mutation SetupFacilities {
+                        insert_facilities(objects: [
+                            { id: 1, name: "Lapangan Futsal Utama", facility_type_id: 1, price_per_hour: 150000, description: "Rumput Interlock, Indoor, Lampu LED, Gawang FIFA" },
+                            { id: 2, name: "Lapangan Bulutangkis A", facility_type_id: 2, price_per_hour: 80000, description: "Karpet Yonex, Lampu Anti-Glare, Indoor, Kursi Wasit" }
+                        ], on_conflict: { constraint: facilities_pkey, update_columns: [name, price_per_hour, description] }) {
+                            affected_rows
+                        }
+                    }
+                `;
+                await fetchGraphQL(setupFacilitiesQuery);
+
+                const setupSchedulesQuery = `
+                    mutation SetupSchedules {
+                        insert_schedules(objects: [
+                            { id: 1, facility_id: 1, start_time: "2026-06-22T10:00:00", end_time: "2026-06-22T11:00:00", status: "available" },
+                            { id: 2, facility_id: 1, start_time: "2026-06-22T11:00:00", end_time: "2026-06-22T12:00:00", status: "available" },
+                            { id: 3, facility_id: 1, start_time: "2026-06-22T13:00:00", end_time: "2026-06-22T14:00:00", status: "available" },
+                            { id: 4, facility_id: 2, start_time: "2026-06-22T14:00:00", end_time: "2026-06-22T15:00:00", status: "available" },
+                            { id: 5, facility_id: 2, start_time: "2026-06-22T15:00:00", end_time: "2026-06-22T16:00:00", status: "available" },
+                            { id: 6, facility_id: 2, start_time: "2026-06-22T16:00:00", end_time: "2026-06-22T17:00:00", status: "available" }
+                        ], on_conflict: { constraint: schedules_pkey, update_columns: [status] }) {
+                            affected_rows
+                        }
+                    }
+                `;
+                await fetchGraphQL(setupSchedulesQuery);
+
+                showToast("Setup & pelacakan database Hasura sukses!");
+                loadAllData();
+            } catch (err) {
+                showToast("Gagal melakukan setup database", true);
+            }
+        }
+
+        window.onload = loadAllData;
+    </script>
+</body>
+</html>

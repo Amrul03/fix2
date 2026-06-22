@@ -1,0 +1,205 @@
+version: '3.8'
+
+services:
+  # Database untuk Booking Service (Anggota C)
+  mysql-booking:
+    image: mysql:8.0
+    container_name: sports-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: booking_db
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # Database untuk Facility Service (Anggota B)
+  postgres-facility:
+    image: postgres:15
+    container_name: sports-postgres-facility
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: facility_db
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+    volumes:
+      - postgres_facility_data:/var/lib/postgresql/data
+
+  # Database untuk User Service (Anggota A) - SEKARANG POSTGRESQL
+  postgres-user:
+    image: postgres:15
+    container_name: sports-postgres-user
+    ports:
+      - "5433:5432" # Host port 5433 diarahkan ke container port 5432
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+    volumes:
+      - postgres_user_data:/var/lib/postgresql/data
+
+  # Hasura GraphQL Engine (untuk Facility Service)
+  graphql-engine:
+    image: hasura/graphql-engine:v2.38.0
+    container_name: sports-hasura
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres-facility
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://root:root@postgres-facility:5432/facility_db
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ADMIN_SECRET: rahasia123
+
+  # Message Broker untuk komunikasi antar service
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: sports-rabbitmq
+    ports:
+      - "5672:5672"   # Port utama RabbitMQ
+      - "15672:15672" # Port untuk UI Management (Dashboard)
+
+  # Fasilitas Service App (Anggota B)
+  facility-service:
+    build:
+      context: ../fasilitas-service
+      dockerfile: Dockerfile
+    container_name: sports-facility-service
+    ports:
+      - "8001:8000"
+    volumes:
+      - ../fasilitas-service:/var/www
+    depends_on:
+      - postgres-facility
+      - rabbitmq
+    environment:
+      - APP_KEY=base64:dWsDD8YEr3eFVkX5Mdzy9BtO+CpjU9pmlwm0TWZXxqk=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres-facility
+      - DB_PORT=5432
+      - DB_DATABASE=facility_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=booking_created
+
+  # Fasilitas Service Queue Consumer (Anggota B)
+  facility-consumer:
+    build:
+      context: ../fasilitas-service
+      dockerfile: Dockerfile
+    container_name: sports-facility-consumer
+    command: php artisan rabbitmq:consume
+    volumes:
+      - ../fasilitas-service:/var/www
+    depends_on:
+      - postgres-facility
+      - rabbitmq
+    environment:
+      - APP_KEY=base64:dWsDD8YEr3eFVkX5Mdzy9BtO+CpjU9pmlwm0TWZXxqk=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres-facility
+      - DB_PORT=5432
+      - DB_DATABASE=facility_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=booking_created
+
+  # Booking Service App (Anggota C)
+  booking-service:
+    build:
+      context: ../UAS-IAE-booking-service
+      dockerfile: Dockerfile
+    container_name: sports-booking-service
+    ports:
+      - "8003:8000"
+    volumes:
+      - ../UAS-IAE-booking-service:/var/www
+    depends_on:
+      - mysql-booking
+      - rabbitmq
+    environment:
+      - APP_KEY=base64:yZlC0gR/L8qYcwtGgI81K5xI7iK2fXGZ8vW5t4Qp1Y0=
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql-booking
+      - DB_PORT=3306
+      - DB_DATABASE=booking_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=booking_created
+
+  # User Service App (Anggota A)
+  user-service:
+    build:
+      context: ../user-service
+      dockerfile: Dockerfile
+    container_name: sports-user-service
+    ports:
+      - "8002:8000"
+    volumes:
+      - ../user-service:/var/www
+    depends_on:
+      - postgres-user
+      - rabbitmq
+    environment:
+      - APP_KEY=base64:xVqC0gR/L8qYcwtGgI81K5xI7iK2fXGZ8vW5t4Qp2Y1=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres-user
+      - DB_PORT=5432
+      - DB_DATABASE=user_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=user_created_queue
+
+  # User Service Queue Consumer
+  user-consumer:
+    build:
+      context: ../user-service
+      dockerfile: Dockerfile
+    container_name: sports-user-consumer
+    command: php artisan queue:work rabbitmq --queue=user_created_queue
+    volumes:
+      - ../user-service:/var/www
+    depends_on:
+      - postgres-user
+      - rabbitmq
+    environment:
+      - APP_KEY=base64:xVqC0gR/L8qYcwtGgI81K5xI7iK2fXGZ8vW5t4Qp2Y1=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres-user
+      - DB_PORT=5432
+      - DB_DATABASE=user_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=user_created_queue
+
+volumes:
+  mysql_data:
+  postgres_facility_data:
+  postgres_user_data: # Volume baru untuk User Service

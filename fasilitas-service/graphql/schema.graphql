@@ -1,0 +1,84 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+type Query {
+    "Menampilkan data semua lapangan/fasilitas beserta tipe dan jadwalnya"
+    facilities: [Facility!]! @all
+
+    "Mencari lapangan tertentu berdasarkan ID"
+    facility(id: ID! @eq): Facility @find
+
+    "Menampilkan semua tipe fasilitas / kategori olahraga"
+    facilityTypes: [FacilityType!]! @all
+
+    "Menampilkan semua jadwal ketersediaan"
+    schedules: [Schedule!]! @all
+}
+
+type Mutation {
+    "Menambahkan tipe fasilitas baru"
+    createFacilityType(name: String!, description: String): FacilityType! @create
+
+    "Menghapus tipe fasilitas berdasarkan ID"
+    deleteFacilityType(id: ID! @whereKey): FacilityType @delete
+
+    "Menambahkan lapangan baru"
+    createFacility(
+        facility_type_id: Int!
+        name: String!
+        description: String
+        price_per_hour: Float!
+        status: String
+    ): Facility! @create
+
+    "Mengubah data lapangan"
+    updateFacility(
+        id: ID!
+        facility_type_id: Int
+        name: String
+        description: String
+        price_per_hour: Float
+        status: String
+    ): Facility! @update
+
+    "Menambahkan slot jadwal ketersediaan baru"
+    createSchedule(
+        facility_id: ID!
+        start_time: String!
+        end_time: String!
+        status: String
+    ): Schedule! @create
+}
+
+type FacilityType {
+    id: ID!
+    name: String!
+    description: String
+    facilities: [Facility!]! @hasMany
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type Facility {
+    id: ID!
+    facility_type_id: Int!
+    name: String!
+    description: String
+    price_per_hour: Float!
+    status: String!
+    facilityType: FacilityType! @belongsTo
+    schedules: [Schedule!]! @hasMany
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type Schedule {
+    id: ID!
+    facility_id: ID!
+    start_time: String!
+    end_time: String!
+    status: String!
+    facility: Facility! @belongsTo
+    created_at: DateTime!
+    updated_at: DateTime!
+}
