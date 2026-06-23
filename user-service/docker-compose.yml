@@ -1,0 +1,76 @@
+services:
+  postgres-user:
+    image: postgres:15
+    container_name: sports-postgres-user
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+    volumes:
+      - postgres_user_data:/var/lib/postgresql/data
+    networks:
+      - sports-network
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sports-user-service
+    ports:
+      - "8002:8000"
+    volumes:
+      - .:/var/www
+    depends_on:
+      - postgres-user
+    environment:
+      - APP_KEY=base64:xVqC0gR/L8qYcwtGgI81K5xI7iK2fXGZ8vW5t4Qp2Y1=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres-user
+      - DB_PORT=5432
+      - DB_DATABASE=user_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=user_created_queue
+    networks:
+      - sports-network
+
+  user-consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sports-user-consumer
+    command: php artisan queue:work rabbitmq --queue=user_created_queue
+    volumes:
+      - .:/var/www
+    depends_on:
+      - postgres-user
+    environment:
+      - APP_KEY=base64:xVqC0gR/L8qYcwtGgI81K5xI7iK2fXGZ8vW5t4Qp2Y1=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres-user
+      - DB_PORT=5432
+      - DB_DATABASE=user_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - QUEUE_CONNECTION=rabbitmq
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+      - RABBITMQ_QUEUE=user_created_queue
+    networks:
+      - sports-network
+
+volumes:
+  postgres_user_data:
+
+networks:
+  sports-network:
+    external: true
